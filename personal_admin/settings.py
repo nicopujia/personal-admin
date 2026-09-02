@@ -131,7 +131,7 @@ USE_TZ = True
 STATIC_URL = "/admin/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/admin/notepad/files/"
-MEDIA_ROOT = BASE_DIR / "data" / "uploads"
+MEDIA_ROOT = resolve_path(env("MEDIA_ROOT", "data/uploads") or "data/uploads")
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
