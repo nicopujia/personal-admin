@@ -72,7 +72,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "notepad",
     "redirects",
     "sso",
 ]
@@ -139,10 +138,7 @@ USE_TZ = True
 
 STATIC_URL = "/admin/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_URL = "/admin/notepad/files/"
-MEDIA_ROOT = resolve_path(env("MEDIA_ROOT", "data/uploads") or "data/uploads")
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },

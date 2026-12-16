@@ -23,7 +23,6 @@ build-backend = "hatchling.build"
 include = [
   "/manage.py",
   "/dashboard",
-  "/notepad",
   "/personal_admin",
   "/redirects",
   "/sso",
@@ -33,7 +32,6 @@ include = [
 include = [
   "/manage.py",
   "/dashboard",
-  "/notepad",
   "/personal_admin",
   "/redirects",
   "/sso",
@@ -64,7 +62,6 @@ reportMissingTypeStubs = false
 include = [
     "manage.py",
     "dashboard",
-    "notepad",
     "personal_admin",
     "redirects",
     "sso",

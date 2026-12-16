@@ -14,11 +14,10 @@ from sso.logic import is_app_url
 PERSONAL_SECTION = "Personal software"
 # Admin apps that act like the other web apps.
 # They are listed with them, open in their own tab, and have no side menu.
-PERSONAL_ADMIN_APPS = ("notepad", "redirects")
+PERSONAL_ADMIN_APPS = ("redirects",)
 # Admin apps left out of the menu. Their pages still open by address.
 HIDDEN_ADMIN_APPS = ("auth",)
 MODEL_ICONS = {
-    "Note": "sticky_note_2",
     "RedirectRule": "alt_route",
 }
 

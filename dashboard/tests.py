@@ -88,7 +88,7 @@ class AdminIndexTests(TestCase):
                 for section in response.context["sections"]
             ],
             [
-                ("Personal software", ["Notes", "Redirects", "Zebra"]),
+                ("Personal software", ["Redirects", "Zebra"]),
                 ("Other web apps", ["My App", "Unnamed"]),
             ],
         )
@@ -145,7 +145,7 @@ class AdminIndexTests(TestCase):
             ],
         )
 
-    def test_notes_and_redirects_act_like_the_other_apps(self) -> None:
+    def test_redirects_act_like_the_other_apps(self) -> None:
         self.log_in()
         home = self.client.get("/admin/")
         for url in (REDIRECTS, f"{REDIRECTS}add/"):
@@ -155,7 +155,6 @@ class AdminIndexTests(TestCase):
             REDIRECTS,
             f"{REDIRECTS}add/",
             "/admin/redirects/",
-            "/admin/notepad/note/",
         ):
             with self.subTest(url=url):
                 page = self.client.get(url)
@@ -172,7 +171,6 @@ class AdminIndexTests(TestCase):
                 response = self.client.get(url)
                 self.assertContains(response, f'href="{REDIRECTS}"')
                 self.assertNotContains(response, f'href="{REDIRECTS}add/"')
-                self.assertNotContains(response, "/admin/notepad/")
                 self.assertNotContains(response, "/admin/auth/")
 
     def test_logged_out_pages_have_no_menu(self) -> None:
