@@ -1,9 +1,10 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
 from notepad.models import Attachment, Note
 
 
-class AttachmentInline(admin.TabularInline):
+class AttachmentInline(TabularInline):
     model = Attachment
     fields = ("file", "created_at")
     readonly_fields = ("created_at",)
@@ -11,7 +12,7 @@ class AttachmentInline(admin.TabularInline):
 
 
 @admin.register(Note)
-class NoteAdmin(admin.ModelAdmin):
+class NoteAdmin(ModelAdmin):
     inlines = (AttachmentInline,)
     fields = ("title", "text", "created_at", "updated_at")
     readonly_fields = ("created_at", "updated_at")

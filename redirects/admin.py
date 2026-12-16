@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 
 from redirects.forms import RedirectRuleAdminForm
 from redirects.models import RedirectRule
 
 
 @admin.register(RedirectRule)
-class RedirectRuleAdmin(admin.ModelAdmin):
+class RedirectRuleAdmin(ModelAdmin):
     form = RedirectRuleAdminForm
     fields = (
         "id",
@@ -54,8 +55,3 @@ class RedirectRuleAdmin(admin.ModelAdmin):
         if not settings.BASE_URL:
             return None
         return f"{settings.BASE_URL}{obj.primary_source_path}"
-
-
-admin.site.site_header = settings.ADMIN_TITLE
-admin.site.site_title = settings.ADMIN_TITLE
-admin.site.index_title = settings.ADMIN_TITLE

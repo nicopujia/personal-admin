@@ -1,0 +1,24 @@
+{# The theme's header, plus what its side menu normally holds: the way home and the account menu. #}
+{% load i18n unfold %}
+<div class="bg-white border-b border-base-200 mb-4 px-4 z-40 dark:bg-base-900 dark:border-base-800 dark:text-font-default-dark">
+  <div class="container flex items-center h-16 mx-auto py-4">
+    {% if not is_nav_sidebar_enabled %}
+    <a href="{% url 'admin:index' %}" aria-label="{% translate 'Home' %}" title="{% translate 'Home' %}" class="bg-primary-600 flex h-[38px] items-center justify-center me-3 rounded-default shrink-0 text-white w-[38px]">
+      <span class="material-symbols-outlined md-18" aria-hidden="true">{{ site_symbol }}</span>
+    </a>
+    {% endif %}
+    {% include "unfold/helpers/welcomemsg.html" %}
+    {% include "unfold/helpers/userlinks.html" %}
+    {% if has_permission and not is_nav_sidebar_enabled %}
+    <div class="ms-3 relative shrink-0" x-data="{ open: false }" x-on:keydown.escape="open = false">
+      <button type="button" class="cursor-pointer flex items-center" aria-label="{% translate 'Account' %}" x-bind:aria-expanded="open" x-on:click="open = !open">
+        <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+      </button>
+      <nav class="account-menu absolute bg-white border border-base-200 flex flex-col leading-none py-1 right-0 rounded-default shadow-lg z-50 dark:bg-base-800 dark:border-base-700" x-cloak x-show="open" x-transition x-on:click.outside="open = false">
+        {% include "unfold/helpers/theme_switch.html" %}
+        {% include "unfold/helpers/account_links.html" %}
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+</div>

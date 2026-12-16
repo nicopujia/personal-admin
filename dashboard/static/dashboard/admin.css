@@ -1,0 +1,41 @@
+.launcher {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+}
+
+.launcher-card {
+  align-items: center;
+  display: flex;
+  transition: border-color 0.15s;
+}
+
+.launcher-card:hover,
+.launcher-card:focus-within {
+  border-color: var(--color-primary-500);
+}
+
+.launcher-link {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.launcher-add {
+  display: flex;
+  padding: 1rem;
+}
+
+.account-menu {
+  top: 2.25rem;
+  width: 16rem;
+}
+
+/* Long values, like a password summary, must not stretch a form past the screen. */
+fieldset.module,
+#id_password.readonly {
+  min-width: 0;
+}

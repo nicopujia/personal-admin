@@ -1,0 +1,18 @@
+{# The theme's side menu list, plus links that open in a new tab. #}
+<div id="nav-sidebar-apps" class="h-0 grow overflow-auto">
+  {% for group in sidebar_navigation %}
+  <div class="mb-4">
+    <h2 class="font-semibold mb-1 mx-3 px-3 py-1.5 text-important text-sm">{{ group.title }}</h2>
+    <ol class="flex flex-col px-6">
+      {% for item in group.items %}
+      <li>
+        <a href="{{ item.link }}"{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}{% if item.active %} aria-current="page"{% endif %} class="flex gap-3 h-[38px] items-center -mx-3 px-3 rounded-default hover:text-primary-600 dark:hover:text-primary-500 {% if item.active %}bg-base-100 font-medium text-primary-600 dark:bg-white/[.06] dark:text-primary-500{% endif %}">
+          <span class="material-symbols-outlined md-18 w-[18px]" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.title }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endfor %}
+</div>

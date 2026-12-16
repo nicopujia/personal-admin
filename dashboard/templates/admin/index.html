@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8">
+  {% for section in sections %}
+  <section class="mb-10">
+    <h2 class="font-semibold mb-4 text-important text-base">{{ section.title }}</h2>
+    <ul class="launcher">
+      {% for item in section.items %}
+      <li class="launcher-card bg-white border border-base-200 rounded-default shadow-xs dark:bg-base-800 dark:border-base-700">
+        {% if item.link %}<a class="launcher-link" href="{{ item.link }}"{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}>{% endif %}
+          <span class="material-symbols-outlined text-primary-600 dark:text-primary-500" aria-hidden="true">{{ item.icon }}</span>
+          <span class="font-medium text-important">{{ item.title }}</span>
+        {% if item.link %}</a>{% endif %}
+        {% if item.add_link %}
+        <a class="launcher-add text-subtle hover:text-primary-600 dark:hover:text-primary-500" href="{{ item.add_link }}"{% if item.new_tab %} target="_blank" rel="noopener"{% endif %} aria-label="{% translate 'Add' %}: {{ item.title }}" title="{% translate 'Add' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span></a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% empty %}
+  <p>{% translate "You don’t have permission to view or edit anything." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

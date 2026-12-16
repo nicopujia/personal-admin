@@ -2,9 +2,10 @@
 name = "personal-admin"
 version = "0.1.0"
 description = "Minimal personal admin dashboard for random stuff"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = [
   "django>=5.2.6",
+  "django-unfold>=0.112.0",
   "python-dotenv>=1.2.2",
   "waitress>=3.0.2",
   "whitenoise>=6.11.0",
@@ -21,17 +22,21 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 include = [
   "/manage.py",
+  "/dashboard",
   "/notepad",
   "/personal_admin",
   "/redirects",
+  "/sso",
 ]
 
 [tool.hatch.build.targets.sdist]
 include = [
   "/manage.py",
+  "/dashboard",
   "/notepad",
   "/personal_admin",
   "/redirects",
+  "/sso",
   "/pyproject.toml",
 ]
 
@@ -42,7 +47,7 @@ dev = [
 ]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [
@@ -53,17 +58,20 @@ select = [
 ]
 
 [tool.basedpyright]
-pythonVersion = "3.11"
+pythonVersion = "3.13"
 typeCheckingMode = "standard"
 reportMissingTypeStubs = false
 include = [
     "manage.py",
+    "dashboard",
     "notepad",
     "personal_admin",
     "redirects",
+    "sso",
 ]
 exclude = [
     "**/__pycache__",
     ".venv",
     "redirects/migrations",
+    "sso/migrations",
 ]

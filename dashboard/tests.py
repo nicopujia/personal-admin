@@ -1,0 +1,185 @@
+from __future__ import annotations
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any, cast
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.test import TestCase, override_settings
+
+CADDYFILE = """\
+(static_site) {
+	file_server
+}
+
+example.com {
+	reverse_proxy 127.0.0.1:1
+}
+
+# --- An app with nested blocks {
+app.example.com {
+	# name: My App
+	# icon: rocket
+	# open: /start
+	handle /x {
+		respond 204
+	}
+	import static_site /srv/app
+}
+
+z.example.com {
+	# name: Zebra
+	# section: Personal software
+	reverse_proxy 127.0.0.1:5
+}
+
+unnamed.example.com {
+	reverse_proxy 127.0.0.1:4
+}
+
+old.example.com {
+	redir https://elsewhere.com{uri} 301
+}
+
+hidden.example.com {
+	reverse_proxy 127.0.0.1:2
+}
+
+app.other.com {
+	reverse_proxy 127.0.0.1:3
+}
+"""
+
+
+REDIRECTS = "/admin/redirects/redirectrule/"
+
+
+class AdminIndexTests(TestCase):
+    def setUp(self) -> None:
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        caddyfile = Path(directory.name) / "Caddyfile"
+        caddyfile.write_text(CADDYFILE)
+        overrides = override_settings(
+            CADDYFILE=caddyfile,
+            BASE_HOST="example.com",
+            HIDDEN_WEB_APPS={"hidden.example.com"},
+            STORAGES={
+                "staticfiles": {
+                    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+                }
+            },
+        )
+        overrides.enable()
+        self.addCleanup(overrides.disable)
+
+    def log_in(self) -> None:
+        user = cast(Any, get_user_model()).objects.create_superuser("nico")
+        self.client.force_login(user)
+
+    def test_lists_only_visible_apps_under_the_domain(self) -> None:
+        self.log_in()
+        response = cast(Any, self.client.get("/admin/"))
+
+        self.assertEqual(
+            [
+                (section["title"], [str(item["title"]) for item in section["items"]])
+                for section in response.context["sections"]
+            ],
+            [
+                ("Personal software", ["Notes", "Redirects", "Zebra"]),
+                ("Other web apps", ["My App", "Unnamed"]),
+                ("Authentication and Authorization", ["Groups", "Users"]),
+            ],
+        )
+        self.assertContains(
+            response,
+            """<a class="launcher-link" href="https://app.example.com/start"
+            target="_blank" rel="noopener">
+            <span class="material-symbols-outlined text-primary-600
+            dark:text-primary-500" aria-hidden="true">rocket</span>
+            <span class="font-medium text-important">My App</span></a>""",
+            html=True,
+        )
+
+    def test_private_apps_open_through_the_login_step(self) -> None:
+        self.log_in()
+        with override_settings(SSO_HOSTS={"app.example.com"}):
+            response = cast(Any, self.client.get("/admin/"))
+
+        self.assertContains(
+            response, 'href="/admin/go/?to=https%3A%2F%2Fapp.example.com%2Fstart"'
+        )
+        self.assertContains(response, 'href="https://z.example.com"')
+
+    def test_missing_caddyfile_does_not_break_the_admin(self) -> None:
+        self.log_in()
+        with override_settings(CADDYFILE=Path("/nonexistent")):
+            response = cast(Any, self.client.get("/admin/"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Other web apps")
+        self.assertContains(response, "Redirects")
+
+    def test_requires_login(self) -> None:
+        response = cast(Any, self.client.get("/admin/"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/admin/login/", response.headers["Location"])
+
+    def test_side_menu_matches_the_home_page(self) -> None:
+        self.log_in()
+        home = cast(Any, self.client.get("/admin/"))
+        self.assertNotContains(home, 'id="nav-sidebar"')
+
+        page = cast(Any, self.client.get("/admin/auth/user/"))
+        self.assertContains(page, 'id="nav-sidebar"')
+        self.assertContains(page, 'aria-current="page"', count=1)
+        self.assertEqual(
+            [
+                (group["title"], [(i["title"], i["link"]) for i in group["items"]])
+                for group in page.context["sidebar_navigation"]
+            ],
+            [
+                (section["title"], [(i["title"], i["link"]) for i in section["items"]])
+                for section in home.context["sections"]
+            ],
+        )
+
+    def test_notes_and_redirects_act_like_the_other_apps(self) -> None:
+        self.log_in()
+        home = self.client.get("/admin/")
+        for url in (REDIRECTS, f"{REDIRECTS}add/"):
+            self.assertContains(home, f'href="{url}" target="_blank" rel="noopener"')
+
+        for url in (
+            REDIRECTS,
+            f"{REDIRECTS}add/",
+            "/admin/redirects/",
+            "/admin/notepad/note/",
+        ):
+            with self.subTest(url=url):
+                page = self.client.get(url)
+                self.assertContains(page, "Log out")
+                self.assertNotContains(page, 'id="nav-sidebar"')
+
+    def test_menu_lists_only_pages_the_user_may_open(self) -> None:
+        user = cast(Any, get_user_model()).objects.create_user("guest", is_staff=True)
+        user.user_permissions.add(Permission.objects.get(codename="view_redirectrule"))
+        self.client.force_login(user)
+
+        for url in ("/admin/", REDIRECTS):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, f'href="{REDIRECTS}"')
+                self.assertNotContains(response, f'href="{REDIRECTS}add/"')
+                self.assertNotContains(response, "/admin/notepad/")
+                self.assertNotContains(response, "/admin/auth/")
+
+    def test_logged_out_pages_have_no_menu(self) -> None:
+        response = self.client.get(REDIRECTS, follow=True)
+
+        self.assertContains(response, "Log in")
+        self.assertNotContains(response, 'id="nav-sidebar"')
+        self.assertNotContains(response, "app.example.com")

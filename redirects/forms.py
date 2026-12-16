@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, cast
 
 from django import forms
+from unfold.widgets import UnfoldAdminTextareaWidget, UnfoldAdminTextInputWidget
 
 from redirects.logic import normalize_source_paths, normalize_target_url
 from redirects.models import RedirectPath, RedirectRule
@@ -11,7 +12,7 @@ from redirects.models import RedirectPath, RedirectRule
 class RedirectRuleAdminForm(forms.ModelForm):
     source_paths = forms.CharField(
         help_text="Use one path per line or separate paths with commas.",
-        widget=forms.Textarea(attrs={"rows": 4}),
+        widget=UnfoldAdminTextareaWidget(attrs={"rows": 4}),
     )
 
     class Meta:
@@ -23,6 +24,7 @@ class RedirectRuleAdminForm(forms.ModelForm):
             "enabled",
             "preserve_query",
         ]
+        widgets = {"target_url": UnfoldAdminTextInputWidget}
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

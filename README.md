@@ -6,6 +6,8 @@ Minimal personal admin dashboard for random stuff.
 
 ### Features
 
+- Links to every app deployed under the domain, read from the Caddyfile.
+- One login for private apps on subdomains, which the web server checks with `/sso/verify`.
 - Redirects.
 - Notepad with file attachments.
 
