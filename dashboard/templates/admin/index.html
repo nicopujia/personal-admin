@@ -1,6 +1,9 @@
 {% extends "admin/base_site.html" %}
 {% load i18n %}
 
+{# The page is named after the site, so the default would say it twice. #}
+{% block title %}{{ site_title }}{% endblock %}
+
 {% block content %}
 <div class="max-w-5xl mx-auto py-8">
   {% for section in sections %}

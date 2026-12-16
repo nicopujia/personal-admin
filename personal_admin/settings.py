@@ -179,6 +179,13 @@ UNFOLD = {
     "SITE_TITLE": ADMIN_TITLE,
     "SITE_HEADER": ADMIN_TITLE,
     "SITE_SYMBOL": "home",
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "type": "image/x-icon",
+            "href": lambda request: static("dashboard/favicon.ico"),
+        }
+    ],
     "STYLES": [lambda request: static("dashboard/admin.css")],
     "LOGIN": {"form": "sso.forms.LimitedLoginForm"},
     "DASHBOARD_CALLBACK": "dashboard.menu.home_page",

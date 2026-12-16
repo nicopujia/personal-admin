@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
@@ -120,6 +121,13 @@ class AdminIndexTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Other web apps")
         self.assertContains(response, "Redirects")
+
+    def test_browser_tab_says_the_name_once_and_has_an_icon(self) -> None:
+        self.log_in()
+        page = self.client.get("/admin/").content.decode()
+        title = page.split("<title>")[1].split("</title>")[0].strip()
+        self.assertEqual(title, settings.ADMIN_TITLE)
+        self.assertIn("dashboard/favicon.ico", page)
 
     def test_requires_login(self) -> None:
         response = cast(Any, self.client.get("/admin/"))
