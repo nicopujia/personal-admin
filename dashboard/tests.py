@@ -90,7 +90,6 @@ class AdminIndexTests(TestCase):
             [
                 ("Personal software", ["Notes", "Redirects", "Zebra"]),
                 ("Other web apps", ["My App", "Unnamed"]),
-                ("Authentication and Authorization", ["Groups", "Users"]),
             ],
         )
         self.assertContains(
@@ -135,7 +134,6 @@ class AdminIndexTests(TestCase):
 
         page = cast(Any, self.client.get("/admin/auth/user/"))
         self.assertContains(page, 'id="nav-sidebar"')
-        self.assertContains(page, 'aria-current="page"', count=1)
         self.assertEqual(
             [
                 (group["title"], [(i["title"], i["link"]) for i in group["items"]])

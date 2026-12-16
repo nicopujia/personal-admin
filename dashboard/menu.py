@@ -15,11 +15,11 @@ PERSONAL_SECTION = "Personal software"
 # Admin apps that act like the other web apps.
 # They are listed with them, open in their own tab, and have no side menu.
 PERSONAL_ADMIN_APPS = ("notepad", "redirects")
+# Admin apps left out of the menu. Their pages still open by address.
+HIDDEN_ADMIN_APPS = ("auth",)
 MODEL_ICONS = {
-    "Group": "group",
     "Note": "sticky_note_2",
     "RedirectRule": "alt_route",
-    "User": "person",
 }
 
 
@@ -48,6 +48,8 @@ def list_sections(request: HttpRequest) -> list[dict[str, Any]]:
         ]
 
     for app in admin.site.get_app_list(request):
+        if app["app_label"] in HIDDEN_ADMIN_APPS:
+            continue
         is_personal = app["app_label"] in PERSONAL_ADMIN_APPS
         section = PERSONAL_SECTION if is_personal else app["name"]
         sections.setdefault(section, []).extend(
