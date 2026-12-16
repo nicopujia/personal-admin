@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "redirects",
+    "shared",
     "sso",
 ]
 
@@ -168,6 +169,8 @@ HIDDEN_WEB_APPS = {
     for host in (env("HIDDEN_WEB_APPS", "") or "").split(",")
     if host.strip()
 }
+SESSIONS_DIR = resolve_path(path) if (path := env("SESSIONS_DIR")) else None
+SLIDES_DIR = resolve_path(path) if (path := env("SLIDES_DIR")) else None
 SYNCTHING_HOST = env("SYNCTHING_HOST")
 SYNCTHING_CONFIG = resolve_path(env("SYNCTHING_CONFIG", "") or "")
 ACTUAL_URL = env("ACTUAL_URL", "http://127.0.0.1:5006")

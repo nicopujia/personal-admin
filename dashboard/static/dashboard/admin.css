@@ -29,6 +29,29 @@
   padding: 1rem;
 }
 
+.published-item {
+  align-items: center;
+  display: flex;
+}
+
+.published-item + .published-item {
+  border-top-width: 1px;
+}
+
+.published-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+}
+
+.published-pdf {
+  padding: 1rem;
+}
+
 .account-menu {
   top: 2.25rem;
   width: 16rem;

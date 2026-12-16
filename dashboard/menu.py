@@ -14,11 +14,12 @@ from sso.logic import is_app_url
 PERSONAL_SECTION = "Personal software"
 # Admin apps that act like the other web apps.
 # They are listed with them, open in their own tab, and have no side menu.
-PERSONAL_ADMIN_APPS = ("redirects",)
+PERSONAL_ADMIN_APPS = ("redirects", "shared")
 # Admin apps left out of the menu. Their pages still open by address.
 HIDDEN_ADMIN_APPS = ("auth",)
 MODEL_ICONS = {
     "RedirectRule": "alt_route",
+    "SharedSession": "forum",
 }
 
 
@@ -78,6 +79,7 @@ def every_page(request: HttpRequest) -> dict[str, Any]:
     personal = tuple(
         reverse("admin:app_list", args=[app]) for app in PERSONAL_ADMIN_APPS
     )
+    personal += (reverse("slides"),)
     return {
         "is_nav_sidebar_enabled": request.path != home
         and not request.path.startswith(personal)

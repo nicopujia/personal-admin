@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
@@ -31,6 +32,7 @@ app.example.com {
 
 z.example.com {
 	# name: Zebra
+	# open: https://example.com/admin/z/
 	# section: Personal software
 	reverse_proxy 127.0.0.1:5
 }
@@ -89,7 +91,7 @@ class AdminIndexTests(TestCase):
                 for section in response.context["sections"]
             ],
             [
-                ("Personal software", ["Redirects", "Zebra"]),
+                ("Personal software", ["Redirects", "Shared sessions", "Zebra"]),
                 ("Other web apps", ["My App", "Unnamed"]),
             ],
         )
@@ -111,7 +113,7 @@ class AdminIndexTests(TestCase):
         self.assertContains(
             response, 'href="/admin/go/?to=https%3A%2F%2Fapp.example.com%2Fstart"'
         )
-        self.assertContains(response, 'href="https://z.example.com"')
+        self.assertContains(response, 'href="https://example.com/admin/z/"')
 
     def test_missing_caddyfile_does_not_break_the_admin(self) -> None:
         self.log_in()
@@ -187,3 +189,68 @@ class AdminIndexTests(TestCase):
         self.assertContains(response, "Log in")
         self.assertNotContains(response, 'id="nav-sidebar"')
         self.assertNotContains(response, "app.example.com")
+
+
+class SlidesTests(TestCase):
+    def setUp(self) -> None:
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.directory = Path(directory.name)
+        overrides = override_settings(
+            BASE_HOST="example.com",
+            SLIDES_DIR=self.directory,
+            STORAGES={
+                "staticfiles": {
+                    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+                }
+            },
+        )
+        overrides.enable()
+        self.addCleanup(overrides.disable)
+
+    def publish(self, name: str, page: str, updated: int) -> None:
+        index = self.directory / name / "index.html"
+        index.parent.mkdir()
+        index.write_text(page)
+        os.utime(index, (updated, updated))
+
+    def log_in(self) -> None:
+        user = cast(Any, get_user_model()).objects.create_superuser("nico")
+        self.client.force_login(user)
+
+    def test_lists_pages_last_updated_first(self) -> None:
+        self.publish("old", "<title>Q&amp;A <b></title>", 1)
+        self.publish("new deck", "no title", 2)
+        (self.directory / "old.pdf").touch()
+        (self.directory / "shared").mkdir()
+        self.log_in()
+        response = cast(Any, self.client.get("/admin/slides/"))
+
+        self.assertEqual(
+            [
+                (page.title, page.url, page.pdf_url)
+                for page in response.context["pages"]
+            ],
+            [
+                ("new deck", "https://slides.example.com/new%20deck/", None),
+                (
+                    "Q&A <b>",
+                    "https://slides.example.com/old/",
+                    "https://slides.example.com/old.pdf",
+                ),
+            ],
+        )
+        self.assertContains(response, "Q&amp;A &lt;b&gt;")
+        self.assertNotContains(response, 'id="nav-sidebar"')
+
+    def test_is_missing_when_its_folder_is_not_set(self) -> None:
+        self.log_in()
+        with override_settings(SLIDES_DIR=None):
+            response = cast(Any, self.client.get("/admin/slides/"))
+        self.assertEqual(response.status_code, 404)
+
+    def test_requires_login(self) -> None:
+        self.publish("secret", "<title>Secret</title>", 1)
+        response = cast(Any, self.client.get("/admin/slides/"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/admin/login/", response.headers["Location"])

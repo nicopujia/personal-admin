@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8">
+  <ul class="published bg-white border border-base-200 rounded-default shadow-xs dark:bg-base-800 dark:border-base-700">
+    {% for page in pages %}
+    <li class="published-item border-base-200 dark:border-base-700">
+      <a class="published-link hover:text-primary-600 dark:hover:text-primary-500" href="{{ page.url }}" target="_blank" rel="noopener">
+        <span class="font-medium text-important">{{ page.title }}</span>
+        <span class="text-subtle text-xs">{% translate "Updated" %} {{ page.updated|date:"M j, Y" }}</span>
+      </a>
+      {% if page.pdf_url %}
+      <a class="published-pdf font-medium text-primary-600 dark:text-primary-500" href="{{ page.pdf_url }}" target="_blank" rel="noopener" aria-label="PDF: {{ page.title }}">PDF</a>
+      {% endif %}
+    </li>
+    {% empty %}
+    <li class="published-link">{% translate "Nothing here yet." %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
